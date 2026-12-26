@@ -4,5 +4,7 @@
     "strict": true,
     "noUncheckedIndexedAccess": true
   },
+  // How TypeScript 7 (and with it svelte-check) reads .svelte files.
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper", "include": ["src/**/*"] }],
   "include": ["src", "vite.config.ts"]
 }

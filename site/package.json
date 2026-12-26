@@ -35,6 +35,7 @@
     "@prisma/client": "7.10.1",
     "@sveltejs/adapter-static": "^4.0.2",
     "@sveltejs/kit": "^3.7.0",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@valibot/to-json-schema": "^1.8.1",
     "graphql": "^16.15.0",
