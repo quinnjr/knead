@@ -17,9 +17,10 @@ type is a compile error.
 bun add @knead-js/graphql @knead-js/core @knead-js/http graphql
 ```
 
-Requires Bun 1.4.3 or newer. `@knead-js/core`, `@knead-js/http` and `graphql` (`^16.14.2`) are
+Requires Bun 1.4.3 or newer. `@knead-js/core`, `@knead-js/http` and `graphql` (`^16.15.0`) are
 peer dependencies. Leaven is pre-1.0, so its packages are pinned exactly (`@leaven-graphql/core`
-and `@leaven-graphql/ws` 0.2.3, `@leaven-graphql/playground` 0.2.2, `@leaven-graphql/errors` 0.2.1).
+and `@leaven-graphql/sse` 0.5.0, `@leaven-graphql/ws` and `@leaven-graphql/errors` 0.4.0,
+`@leaven-graphql/playground` 0.2.2).
 
 ## Quick start
 

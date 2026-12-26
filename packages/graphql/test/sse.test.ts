@@ -355,14 +355,17 @@ describe('GraphQL over SSE', () => {
 
   test('an internal error before execution is 500 JSON', async () => {
     const SECRET = 'redis://admin:pw@cache ECONNREFUSED';
-    const brokenCache = {
-      get: () => {
+    // A cached document that throws once Leaven's pipeline reads it.
+    const corrupt = {
+      kind: 'Document',
+      get definitions(): never {
         throw new Error(SECRET);
       },
+    };
+    const corruptCache = {
+      get: () => corrupt,
       set: () => {},
-      getWithValidation: () => {
-        throw new Error(SECRET);
-      },
+      getWithValidation: () => ({ document: corrupt }),
       setValidation: () => {},
       setWithValidation: () => {},
       has: () => false,
@@ -370,7 +373,7 @@ describe('GraphQL over SSE', () => {
       clear: () => {},
       getStats: () => ({ size: 0, maxSize: 0, hits: 0, misses: 0, hitRate: 0 }),
     } as never;
-    await start({ cache: brokenCache });
+    await start({ cache: corruptCache });
     for (const query of ['{ n }', 'subscription { t }']) {
       const res = await send(query);
       const text = await res.clone().text();
@@ -1098,7 +1101,7 @@ describe('SSE responses, origin and dispatch', () => {
     await events.return!();
   });
 
-  test('a document cache that throws once is a logged 500; the next request works', async () => {
+  test('a document cache whose read throws once is a logged miss: the stream opens', async () => {
     const { cache } = countingCache();
     // Whichever read comes first fails, once (an executor.parse() pre-check would read `get`).
     const reads = cache as Record<'get' | 'getWithValidation', (key: string) => unknown>;
@@ -1114,12 +1117,10 @@ describe('SSE responses, origin and dispatch', () => {
       };
     }
     await start({ cache });
-    const res = await send('subscription { t }');
-    const body = await expectJson(res, 500);
-    expect(body.errors[0].extensions.code).toBe('INTERNAL_SERVER_ERROR');
-    expect(logged('error', 'GraphQL execution failed inside Leaven')).toBe(true);
     const events = await open('subscription { t }', 't');
     await events.return!();
+    expect(fail).toBe(false);
+    expect(logged('error', 'GraphQL document cache failed')).toBe(true);
   });
 
   test('a subscription without a Subscription type over GET is a 405, as over JSON', async () => {
@@ -1162,6 +1163,23 @@ describe('SSE responses, origin and dispatch', () => {
     const json = await send('subscription { one }', { accept: 'application/json' });
     expect(json.status).toBe(400);
     expect(await detail(json)).toBe(message);
+  });
+
+  test('without a Mutation type, a mutation is a 405 over GET and a request error over POST', async () => {
+    @Resolver()
+    class Only {
+      @Query(() => Int) one() {
+        return 1;
+      }
+    }
+    @Module({ providers: [Only] })
+    class OnlyModule {}
+    s = await startGraphQL([OnlyModule]);
+    const get = await send('mutation { one }', { method: 'GET' });
+    expect(get.status).toBe(405);
+    expect(get.headers.get('allow')).toBe('POST');
+    const body = await expectJson(await send('mutation { one }'), 400);
+    expect(body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
   });
 
   test('a JSON subscription request on a schema with subscriptions is pointed at SSE', async () => {

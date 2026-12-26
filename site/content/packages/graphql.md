@@ -7,9 +7,9 @@ description: Reference for the code-first GraphQL module, its decorators, type h
 bun add @knead-js/core @knead-js/http @knead-js/graphql graphql
 ```
 
-`@knead-js/core`, `@knead-js/http` and `graphql` (`^16.14.2`) are peer dependencies. The package
+`@knead-js/core`, `@knead-js/http` and `graphql` (`^16.15.0`) are peer dependencies. The package
 runs on Bun 1.4.3 or later and depends on Leaven (`@leaven-graphql/core` and `@leaven-graphql/sse`
-0.4.0, `@leaven-graphql/ws` 0.3.1, `@leaven-graphql/errors` 0.3.0, `@leaven-graphql/playground`
+0.5.0, `@leaven-graphql/ws` and `@leaven-graphql/errors` 0.4.0, `@leaven-graphql/playground`
 0.2.2, pinned exactly), `dataloader` 2.2.3 and `@standard-schema/spec`.
 
 The package turns decorated classes into a GraphQL schema, serves it over HTTP, `graphql-sse` and
@@ -57,7 +57,7 @@ Both register a controller with `POST` and `GET` routes at the path, and provide
 | `maxAliases` | `number \| false` | `30` | Most aliases in a document. `BAD_USER_INPUT`. |
 | `maxFields` | `number \| false` | `1000` | Most field selections, as written and with fragments expanded. `FIELD_LIMIT`. |
 | `parseOptions` | Leaven `ParseOptions` | `{ maxTokens: 3000 }` | Parser options; `maxTokens: Infinity` disables the token limit. |
-| `cache` | Leaven `ExecutorConfig['cache']` | `{ maxSize: 100 }` | Parsed-document cache; `false` disables it. Each entry keeps a whole AST. |
+| `cache` | Leaven `ExecutorConfig['cache']` | `{ maxSize: 100 }` | Parsed-document cache; `false` disables it. Each entry keeps a whole AST. A failing custom cache never fails a request: a failed read is a miss, and each failure is logged. |
 | `compilerOptions` | Leaven `CompilerOptions` | none | Passed to Leaven's compiler. A `complexityCalculator` here replaces the one built from `complexity` options. |
 | `hooks` | Leaven `ExecutionHooks` | none | Leaven's extension point. An error a hook throws goes through `mapError`; a mapped `HttpException` keeps its code, anything else is logged and becomes a masked `INTERNAL_SERVER_ERROR`. A throwing `onError` is only logged. |
 | `cacheControl` | `string \| false` | `'no-store'` | `Cache-Control` of GraphQL responses; `false` sends none. A value that is not a valid header value is an `HttpConfigError`. |

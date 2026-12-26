@@ -2,7 +2,14 @@ import { describe, expect, test } from 'bun:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { Marked, type Tokens } from 'marked';
-import ts from 'typescript';
+import {
+  API,
+  flattenDiagnosticMessage,
+  ModuleKind,
+  ModuleResolutionKind,
+  ScriptTarget,
+  SymbolFlags,
+} from 'typescript/async';
 import { NAV } from '../src/lib/nav.js';
 import {
   ContentError,
@@ -177,7 +184,7 @@ interface PackageApi {
   members: Map<string, Set<string>>;
 }
 
-let apis: Map<string, PackageApi> | undefined;
+let apis: Promise<Map<string, PackageApi>> | undefined;
 
 /** The source file of one `exports` target: a path, or a conditions object naming one. */
 function exportSource(target: unknown): string | undefined {
@@ -222,54 +229,70 @@ function packageEntries(pkg: string): string[] {
  * `exports` names (the root and every subpath), with the names of a package's entries merged.
  * A root that cannot resolve a module (TS2307) fails, instead of silently exporting less.
  */
-function packageApis(): Map<string, PackageApi> {
-  if (apis) return apis;
+function packageApis(): Promise<Map<string, PackageApi>> {
+  apis ??= readPackageApis();
+  return apis;
+}
+
+/** Asks the TypeScript 7 compiler over its async API: the sync one needs Node's pipe handles. */
+async function readPackageApis(): Promise<Map<string, PackageApi>> {
   const roots = readdirSync(join(repo, 'packages')).flatMap((pkg) =>
     packageEntries(pkg).map((entry) => [pkg, entry] as const),
   );
-  const program = ts.createProgram(
-    roots.map(([, entry]) => entry),
-    {
-      module: ts.ModuleKind.ESNext,
-      moduleResolution: ts.ModuleResolutionKind.Bundler,
-      target: ts.ScriptTarget.ES2022,
-      noEmit: true,
-      skipLibCheck: true,
-      types: [],
-    },
-  );
-  const checker = program.getTypeChecker();
-  const unresolved: string[] = [];
-  const result = new Map<string, PackageApi>();
-  for (const [pkg, entry] of roots) {
-    const source = program.getSourceFile(entry)!;
-    for (const d of program.getSemanticDiagnostics(source)) {
-      if (d.code === 2307)
-        unresolved.push(`${pkg}: ${ts.flattenDiagnosticMessageText(d.messageText, ' ')}`);
-    }
-    let api = result.get(pkg);
-    if (!api) {
-      api = { names: new Set(), statics: new Map(), members: new Map() };
+  const compiler = new API({ cwd: repo });
+  try {
+    const program = await compiler.createProgram(
+      roots.map(([, entry]) => entry),
+      {
+        module: ModuleKind.ESNext,
+        moduleResolution: ModuleResolutionKind.Bundler,
+        target: ScriptTarget.ES2022,
+        noEmit: true,
+        skipLibCheck: true,
+        types: [],
+      },
+    );
+    const { checker } = program.getProject();
+    const unresolved: string[] = [];
+    const result = new Map<string, PackageApi>();
+    for (const [pkg, entry] of roots) {
+      for (const d of await program.getSemanticDiagnostics(entry)) {
+        if (d.code === 2307) unresolved.push(`${pkg}: ${flattenDiagnosticMessage(d, ' ')}`);
+      }
+      const api: PackageApi = result.get(pkg) ?? {
+        names: new Set(),
+        statics: new Map(),
+        members: new Map(),
+      };
       result.set(pkg, api);
+      const moduleSymbol = await checker.getSymbolOfSourceFile(entry);
+      if (!moduleSymbol) throw new Error(`${pkg}: ${relative(repo, entry)} is not a module`);
+      const exportedSymbols = await checker.getExportsOfModule(moduleSymbol);
+      await Promise.all(
+        exportedSymbols.map(async (exported) => {
+          const { name } = exported;
+          api.names.add(name);
+          const symbol =
+            exported.flags & SymbolFlags.Alias
+              ? await checker.getAliasedSymbol(exported)
+              : exported;
+          if (symbol.flags & SymbolFlags.Value) {
+            const type = await checker.getTypeOfSymbol(symbol);
+            api.statics.set(name, new Set((await type.getProperties()).map((p) => p.name)));
+          }
+          if (symbol.flags & (SymbolFlags.Class | SymbolFlags.Interface)) {
+            const type = await checker.getDeclaredTypeOfSymbol(symbol);
+            const properties = await checker.getPropertiesOfType(type);
+            api.members.set(name, new Set(properties.map((p) => p.name)));
+          }
+        }),
+      );
     }
-    for (const exported of checker.getExportsOfModule(checker.getSymbolAtLocation(source)!)) {
-      const name = exported.getName();
-      api.names.add(name);
-      const symbol =
-        exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
-      if (symbol.flags & ts.SymbolFlags.Value) {
-        const type = checker.getTypeOfSymbol(symbol);
-        api.statics.set(name, new Set(type.getProperties().map((p) => p.getName())));
-      }
-      if (symbol.flags & (ts.SymbolFlags.Class | ts.SymbolFlags.Interface)) {
-        const type = checker.getDeclaredTypeOfSymbol(symbol);
-        api.members.set(name, new Set(checker.getPropertiesOfType(type).map((p) => p.getName())));
-      }
-    }
+    if (unresolved.length) throw new Error(`Unresolved modules:\n${unresolved.join('\n')}`);
+    return result;
+  } finally {
+    await compiler.close();
   }
-  if (unresolved.length) throw new Error(`Unresolved modules:\n${unresolved.join('\n')}`);
-  apis = result;
-  return result;
 }
 
 const IDENT = '[A-Za-z_$][\\w$]*';
@@ -321,16 +344,16 @@ describe('package reference pages', () => {
   });
 
   for (const pkg of packages) {
-    test(`packages/${pkg} documents every export`, () => {
+    test(`packages/${pkg} documents every export`, async () => {
       const page = pages.get(`packages/${pkg}`) ?? '';
-      const missing = [...packageApis().get(pkg)!.names].filter(
+      const missing = [...(await packageApis()).get(pkg)!.names].filter(
         (name) => !new RegExp(`\`${name.replace(/\$/g, '\\$')}(?![\\w$])`).test(page),
       );
       expect(missing).toEqual([]);
     });
 
-    test(`packages/${pkg} signature blocks name only what the package exports`, () => {
-      const api = packageApis().get(pkg)!;
+    test(`packages/${pkg} signature blocks name only what the package exports`, async () => {
+      const api = (await packageApis()).get(pkg)!;
       const anyMember = (name: string) => [...api.members.values()].some((m) => m.has(name));
       const stale = signatureClaims(pages.get(`packages/${pkg}`) ?? '').filter(([kind, a, b]) => {
         if (kind === 'export') return !api.names.has(a!);
@@ -343,14 +366,14 @@ describe('package reference pages', () => {
     });
   }
 
-  test('subpath exports are part of their package API', () => {
+  test('subpath exports are part of their package API', async () => {
     // @knead-js/prisma/http and @knead-js/prisma/testing are entry points of their own.
     expect(packageEntries('prisma').map((e) => relative(repo, e))).toEqual([
       'packages/prisma/src/index.ts',
       'packages/prisma/src/http/index.ts',
       'packages/prisma/src/testing/index.ts',
     ]);
-    const names = packageApis().get('prisma')!.names;
+    const names = (await packageApis()).get('prisma')!.names;
     expect(names.has('PrismaModule')).toBe(true);
     expect(names.has('PrismaExceptionFilter')).toBe(true);
     expect(names.has('withRollback')).toBe(true);

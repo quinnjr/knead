@@ -223,15 +223,18 @@ describe('GraphQLExecutor.isRequestError', () => {
       expect(rejected.requestError).toBe(true);
     });
 
-    test('a document cache that throws (Leaven fails before execution)', async () => {
-      const failing = () => {
-        throw new Error('cache down');
+    test('a cached document that cannot be read (Leaven fails before execution)', async () => {
+      const corrupt = {
+        kind: 'Document',
+        get definitions(): never {
+          throw new Error('corrupt');
+        },
       };
       const runtime = await start({
         cache: {
-          get: failing,
+          get: () => corrupt,
           set: () => {},
-          getWithValidation: failing,
+          getWithValidation: () => ({ document: corrupt }),
           setValidation: () => {},
           setWithValidation: () => {},
           has: () => false,
