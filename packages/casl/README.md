@@ -19,7 +19,7 @@ bun add @knead-js/casl @knead-js/core @knead-js/http
 
 Requires Bun 1.4.3 or newer. `@knead-js/core` and `@knead-js/http` are peer dependencies;
 `@knead-js/graphql` is an optional peer, needed only for the GraphQL features. The package depends
-on its own pinned copy of `@casl/ability` (7.0.2), so you do not install CASL yourself.
+on its own pinned copy of `@casl/ability` (7.1.4), so you do not install CASL yourself.
 
 ## Quick start
 
@@ -356,7 +356,7 @@ field. Field rules name the GraphQL field names.
 
 - **Lists.** `@Can('read', 'Post')` checks the type, not which records a list returns. Fetch only
   the records the caller may read, for example with `@casl/prisma`'s `accessibleBy()` (not a
-  dependency: install it yourself and check it supports `@casl/ability` 7.0.2).
+  dependency: install it yourself and check it supports `@casl/ability` 7.1.4).
 - **No action aliases.** CASL's `createAliasResolver` is not supported: an alias is not expanded
   when the user's rules and the grant are intersected. Use `manage` and `all`, or list actions.
 - **String subjects.** A user rule whose subject is a class never matches a catalog subject by
