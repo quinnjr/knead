@@ -355,14 +355,17 @@ describe('GraphQL over SSE', () => {
 
   test('an internal error before execution is 500 JSON', async () => {
     const SECRET = 'redis://admin:pw@cache ECONNREFUSED';
-    const brokenCache = {
-      get: () => {
+    // A cached document that throws once Leaven's pipeline reads it.
+    const corrupt = {
+      kind: 'Document',
+      get definitions(): never {
         throw new Error(SECRET);
       },
+    };
+    const corruptCache = {
+      get: () => corrupt,
       set: () => {},
-      getWithValidation: () => {
-        throw new Error(SECRET);
-      },
+      getWithValidation: () => ({ document: corrupt }),
       setValidation: () => {},
       setWithValidation: () => {},
       has: () => false,
@@ -370,7 +373,7 @@ describe('GraphQL over SSE', () => {
       clear: () => {},
       getStats: () => ({ size: 0, maxSize: 0, hits: 0, misses: 0, hitRate: 0 }),
     } as never;
-    await start({ cache: brokenCache });
+    await start({ cache: corruptCache });
     for (const query of ['{ n }', 'subscription { t }']) {
       const res = await send(query);
       const text = await res.clone().text();

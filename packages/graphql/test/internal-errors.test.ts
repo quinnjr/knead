@@ -24,9 +24,12 @@ const corrupt = {
   },
 };
 
-/** A custom document cache that serves the corrupt document. */
+/**
+ * A custom document cache that serves the corrupt document to the executor. `get` misses: Leaven's
+ * WebSocket handler reads the operation type through it before it calls the executor.
+ */
 const corruptCache = {
-  get: () => corrupt,
+  get: () => undefined,
   set: () => {},
   getWithValidation: () => ({ document: corrupt }),
   setValidation: () => {},
