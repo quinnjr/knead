@@ -17,11 +17,7 @@ export type FactoryProvider<T = any> = Provide<T> & {
 export type ExistingProvider<T = any> = Provide<T> & { useExisting: Token<T> };
 
 export type Provider<T = any> =
-  | Type<T>
-  | ClassProvider<T>
-  | ValueProvider<T>
-  | FactoryProvider<T>
-  | ExistingProvider<T>;
+  Type<T> | ClassProvider<T> | ValueProvider<T> | FactoryProvider<T> | ExistingProvider<T>;
 
 export type NormalizedProvider =
   | { kind: 'class'; token: Token; useClass: Type; scope: Scope; multi: boolean }

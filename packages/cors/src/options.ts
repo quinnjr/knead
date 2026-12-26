@@ -2,10 +2,7 @@ import { InjectionToken, KneadError } from '@knead-js/core';
 import type { Ctx } from '@knead-js/http';
 
 export type CorsOrigin =
-  | string
-  | readonly string[]
-  | RegExp
-  | ((origin: string, ctx: Ctx) => boolean | Promise<boolean>);
+  string | readonly string[] | RegExp | ((origin: string, ctx: Ctx) => boolean | Promise<boolean>);
 
 export interface CorsOptions {
   /**

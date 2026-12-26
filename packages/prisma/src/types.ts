@@ -14,11 +14,7 @@
 export interface PrismaClientRegistry {}
 
 export type IsolationLevel =
-  | 'ReadUncommitted'
-  | 'ReadCommitted'
-  | 'RepeatableRead'
-  | 'Serializable'
-  | 'Snapshot';
+  'ReadUncommitted' | 'ReadCommitted' | 'RepeatableRead' | 'Serializable' | 'Snapshot';
 
 export interface TransactionOptions {
   isolationLevel?: IsolationLevel;
