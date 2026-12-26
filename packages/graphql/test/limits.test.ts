@@ -219,7 +219,12 @@ describe('maxFields (FIELD_LIMIT)', () => {
 
   test('1000 fields run, 1001 are FIELD_LIMIT; fragments count where spread', async () => {
     s = await startGraphQL([M], { maxComplexity: false });
-    expect((await s.app.graphql(`{ tree { ${'n '.repeat(999)}} }`)).errors).toBeUndefined();
+    // Spread over three levels: graphql-js aborts the validation of about 700 repeats of one field
+    // in one selection set (see the next test).
+    const thousand = await s.app.graphql(
+      `{ tree { ${'n '.repeat(332)}child { ${'n '.repeat(332)}child { ${'n '.repeat(333)}} } } }`,
+    );
+    expect(thousand.errors).toBeUndefined();
     const res = await s.app.graphql(`{ tree { ${'n '.repeat(1000)}} }`);
     expect(res.errors?.[0]?.extensions?.code).toBe('FIELD_LIMIT');
     // 4 fields in F, spread 300 times: 1200 fields from a short document.
@@ -227,6 +232,17 @@ describe('maxFields (FIELD_LIMIT)', () => {
       `{ tree { ${'...F '.repeat(300)}} } fragment F on Tree { n child { n child { n } } }`,
     );
     expect(spread.errors?.[0]?.extensions?.code).toBe('FIELD_LIMIT');
+  });
+
+  test('graphql-js aborts validation when one field is repeated too often to compare', async () => {
+    s = await startGraphQL([M], { maxComplexity: false });
+    expect((await s.app.graphql(`{ tree { ${'n '.repeat(700)}} }`)).errors).toBeUndefined();
+    const res = await s.app.graphql(`{ tree { ${'n '.repeat(999)}} }`);
+    expect(res.data).toBeUndefined();
+    expect(res.errors?.[0]).toMatchObject({
+      message: 'Validation aborted.',
+      extensions: { code: 'VALIDATION_ERROR' },
+    });
   });
 
   test('fields in a fragment that is never spread count too (reviewer repro)', async () => {

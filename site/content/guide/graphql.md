@@ -765,7 +765,9 @@ executes. The defaults are exported as `GRAPHQL_LIMITS`.
 
 - `maxFields` counts fields both as written in the document (including fragments that are never
   spread) and with fragments expanded where they are spread. It runs before validation, whose
-  overlapping-fields rule is quadratic in repeated fields.
+  overlapping-fields rule is quadratic in repeated fields. That rule has a fixed work budget of its
+  own: a document that repeats one field about 700 times in one selection set is refused with
+  `Validation aborted.` (`VALIDATION_ERROR`), whatever `maxFields` is.
 - `maxDepth` counts with fragments expanded, and skips the selections inside `__schema` and `__type`
   so introspection works; `maxIntrospectionDepth` caps those, counting `__schema` or `__type` as
   level 1. graphql-js's `getIntrospectionQuery()` (depth 15) passes every default.

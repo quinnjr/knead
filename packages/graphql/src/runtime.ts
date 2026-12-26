@@ -288,6 +288,7 @@ export function buildHooks(
   const userExecute = safe('onExecute', user?.onExecute);
   const userParsed = safe('onParsed', user?.onParsed);
   const userError = user?.onError;
+  const userCacheError = user?.onCacheError;
   return {
     onParse: safe('onParse', user?.onParse),
     // Runs before validation and before Leaven caches the document (it caches only validated
@@ -303,7 +304,12 @@ export function buildHooks(
     onValidate: safe('onValidate', user?.onValidate),
     onValidated: safe('onValidated', user?.onValidated),
     onExecuted: safe('onExecuted', user?.onExecuted),
-    onCacheError: user?.onCacheError,
+    // Leaven treats a failed cache read as a miss and ignores a failed write, so the request
+    // succeeds and this is the only trace of a broken document cache.
+    onCacheError: (error) => {
+      logInternalError(masking, 'GraphQL document cache failed', error);
+      return userCacheError?.(error);
+    },
     onError: userError
       ? async (error) => {
           // Not a failure: an OperationContext's beforeExecute stopped the call on purpose.
@@ -575,7 +581,7 @@ export function checkAliases(document: DocumentNode, max: number): void {
 /**
  * Leaven codes client mistakes in the request (a missing or unknown operation name, a variable
  * that does not coerce) BAD_REQUEST; Knead reports client input as BAD_USER_INPUT. Anything
- * non-GraphQL thrown inside Leaven's pipeline (a failing custom cache, a compiler error) is
+ * non-GraphQL thrown inside Leaven's pipeline (a corrupt cached document, a compiler error) is
  * INTERNAL_ERROR with the raw message: it is logged and becomes INTERNAL_SERVER_ERROR, masked
  * when `maskErrors`.
  */
@@ -676,6 +682,7 @@ export function subscribeAgain(
  */
 export class GraphQLExecutor extends LeavenExecutor {
   readonly #masking: ErrorMaskingOptions;
+  readonly #graphqlSchema: GraphQLSchema;
   readonly #again: AsyncLocalStorage<AgainToken>;
   readonly #rejected = new WeakSet<object>();
 
@@ -696,6 +703,7 @@ export class GraphQLExecutor extends LeavenExecutor {
     const again = new AsyncLocalStorage<AgainToken>();
     super({ ...config, hooks: skipPreExecutionAgain(config.hooks, again) });
     this.#masking = masking;
+    this.#graphqlSchema = config.schema;
     this.#again = again;
   }
 
@@ -704,6 +712,7 @@ export class GraphQLExecutor extends LeavenExecutor {
     context?: TContext,
   ): Promise<ExecutionResult<TData>> {
     const result = await super.execute<TData, TContext>(request, context);
+    await this.#noteUnsupportedOperation(request, context, result.response);
     return { ...result, response: this.#normalize(result.response) };
   }
 
@@ -720,14 +729,36 @@ export class GraphQLExecutor extends LeavenExecutor {
    * marked it as rejected before `onExecute` (`isRequestError` from `@leaven-graphql/sse`): syntax,
    * parser limits, validation, operation selection, complexity, variable coercion, a throw from a
    * pre-execution hook (Knead's `maxFields`, `maxAliases`, `maxDepth` and `maxIntrospectionDepth`
-   * checks, or the application's `onParse`/`onParsed`/`onValidate`/`onValidated`) or a document
-   * cache that throws (INTERNAL_SERVER_ERROR). Identity-based: pass the response object as
+   * checks, or the application's `onParse`/`onParsed`/`onValidate`/`onValidated`) or a cached
+   * document that cannot be read (INTERNAL_SERVER_ERROR). Identity-based: pass the response object as
    * returned; the mark is kept on the copy normalization makes. Classified by where the error
    * arose, never by its code, so an error raised after execution started (a resolver,
    * `onExecute`, `onExecuted`) is never a request error.
    */
   isRequestError(response: GraphQLResponse<unknown>): boolean {
     return this.#rejected.has(response);
+  }
+
+  /**
+   * Leaven rejects an operation whose root type the schema lacks (a subscription sent to an app
+   * without subscriptions) before `onExecute`, where Knead checks that the transport carries the
+   * operation type. Records it as that check does, so the client gets the same status and message
+   * whether or not the schema has the root type.
+   */
+  async #noteUnsupportedOperation(
+    request: GraphQLRequest,
+    context: unknown,
+    response: GraphQLResponse<unknown>,
+  ): Promise<void> {
+    if (!(context instanceof OperationContext) || !isRequestError(response)) return;
+    if (!response.errors?.some((error) => error.extensions?.code === 'BAD_REQUEST')) return;
+    const schema = this.#graphqlSchema;
+    if (schema.getMutationType() && schema.getSubscriptionType()) return;
+    // The document passed validation in the call above, so this is a cache hit or a clean parse.
+    const document = await this.parse(request.query);
+    const operation = getOperationAST(document, context.operationName ?? null)?.operation;
+    if (!operation || schema.getRootType(operation)) return;
+    if (!context.allowedOperations.includes(operation)) context.rejectedOperation = operation;
   }
 
   /** Normalizes a response, keeping the request-error mark on the copy normalizeResponse may make. */

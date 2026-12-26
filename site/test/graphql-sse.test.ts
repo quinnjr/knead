@@ -223,15 +223,18 @@ describe('guide: subscriptions over SSE', () => {
     await allowed.text();
   });
 
-  test('a document cache that throws is a request error: 500 JSON', async () => {
-    const down = () => {
-      throw new Error('cache down');
+  test('a cached document that cannot be read is a request error: 500 JSON', async () => {
+    const corrupt = {
+      kind: 'Document',
+      get definitions(): never {
+        throw new Error('corrupt');
+      },
     };
     const app = await blog({
       cache: {
-        get: down,
+        get: () => corrupt,
         set: () => {},
-        getWithValidation: down,
+        getWithValidation: () => ({ document: corrupt }),
         setValidation: () => {},
         setWithValidation: () => {},
         has: () => false,

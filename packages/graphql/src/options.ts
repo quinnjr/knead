@@ -155,7 +155,8 @@ export interface GraphQLModuleOptions {
   maxFields?: number | false;
   /**
    * Leaven's parsed-document cache. Default `{ maxSize: 100 }` documents; `false` disables it.
-   * Every entry keeps the document's AST, so keep it small.
+   * Every entry keeps the document's AST, so keep it small. A custom cache that fails never fails
+   * a request: a failed read counts as a miss, and every failure is logged.
    */
   cache?: ExecutorConfig['cache'];
   compilerOptions?: CompilerOptions;
