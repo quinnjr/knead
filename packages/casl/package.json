@@ -65,7 +65,7 @@
     "@knead-js/graphql": "workspace:^",
     "@knead-js/http": "workspace:^",
     "@knead-js/testing": "workspace:^",
-    "graphql": "^16.15.0"
+    "graphql": "^16.14.2"
   },
   "publishConfig": {
     "access": "public",
