@@ -169,7 +169,7 @@ $effect(() => {
           >
             <a
               href={resultHref(result)}
-              class:active={i === active}
+              class={{ active: i === active }}
               onclick={(event) => {
                 event.preventDefault();
                 choose(result);
