@@ -1,5 +1,22 @@
 # @knead-js/casl
 
+## 0.7.0
+
+### Patch Changes
+
+- e374ef9: Dependency updates.
+  
+  - `@knead-js/sanitize` moves its pinned `sanitize-html` from 2.18.1 to 2.19.0 (with `domutils` 4.1),
+    which fixes several published sanitizer bypasses and quadratic-time advisories. sanitize-html now
+    stops parsing input with more than 1000 elements open at once and discards the rest.
+  - `@knead-js/casl` moves its pinned `@casl/ability` from 7.0.2 to 7.1.4.
+- Updated dependencies [e374ef9]
+- Updated dependencies [7ca86cd]
+- Updated dependencies [bfe6ec8]
+  - @knead-js/core@0.7.0
+  - @knead-js/graphql@0.7.0
+  - @knead-js/http@0.7.0
+
 ## 0.6.0
 
 ### Patch Changes

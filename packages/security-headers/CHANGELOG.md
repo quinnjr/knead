@@ -1,5 +1,13 @@
 # @knead-js/security-headers
 
+## 0.7.0
+
+### Patch Changes
+
+- Updated dependencies [7ca86cd]
+  - @knead-js/core@0.7.0
+  - @knead-js/http@0.7.0
+
 ## 0.6.0
 
 ### Patch Changes
