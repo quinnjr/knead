@@ -45,11 +45,7 @@ export interface UnionHandle<T> extends TypeHandle<T, 'union'> {
 
 /** Anything a type thunk may return for a single (non-list) type. */
 export type TypeRef =
-  | Class
-  | TypeHandle<unknown>
-  | StringConstructor
-  | NumberConstructor
-  | BooleanConstructor;
+  Class | TypeHandle<unknown> | StringConstructor | NumberConstructor | BooleanConstructor;
 
 /** What a type thunk returns: a type, or `[type]` for a list. */
 export type TypeThunkResult = TypeRef | readonly [TypeRef];

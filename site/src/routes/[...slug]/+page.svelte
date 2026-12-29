@@ -96,11 +96,9 @@ function copyCode(node: HTMLElement) {
     timers.add(timer);
   };
   node.addEventListener('click', onClick);
-  return {
-    destroy() {
-      node.removeEventListener('click', onClick);
-      for (const timer of timers) clearTimeout(timer);
-    },
+  return () => {
+    node.removeEventListener('click', onClick);
+    for (const timer of timers) clearTimeout(timer);
   };
 }
 </script>
@@ -141,14 +139,14 @@ function copyCode(node: HTMLElement) {
           </summary>
           <ul>
             {#each data.toc as entry (entry.id)}
-              <li class:sub={entry.depth === 3}>
+              <li class={{ sub: entry.depth === 3 }}>
                 <a href="#{entry.id}" onclick={() => (tocOpen = false)}>{entry.text}</a>
               </li>
             {/each}
           </ul>
         </details>
       {/if}
-      <div class="prose" use:copyCode>
+      <div class="prose" {@attach copyCode}>
         <!-- Rendered at build time from this repository's markdown; never user input. -->
         {@html data.html}
       </div>
@@ -173,10 +171,10 @@ function copyCode(node: HTMLElement) {
       <p class="toc-title">On this page</p>
       <ul>
         {#each data.toc as entry (entry.id)}
-          <li class:sub={entry.depth === 3}>
+          <li class={{ sub: entry.depth === 3 }}>
             <a
               href="#{entry.id}"
-              class:active={activeId === entry.id}
+              class={{ active: activeId === entry.id }}
               aria-current={activeId === entry.id ? 'location' : undefined}>{entry.text}</a
             >
           </li>

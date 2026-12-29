@@ -48,7 +48,7 @@ $effect(() => {
 
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="header" class:flat={isHome}>
+<header class={['header', { flat: isHome }]}>
   <div class="header-inner">
     {#if !isHome}
       <button
@@ -92,8 +92,7 @@ $effect(() => {
   <div class="shell">
     <nav
       id="sidebar"
-      class="sidebar"
-      class:open={menuOpen}
+      class={['sidebar', { open: menuOpen }]}
       aria-label="Documentation"
       bind:this={sidebar}
     >
@@ -102,9 +101,11 @@ $effect(() => {
           <p class="nav-title">{section.title}</p>
           <ul>
             {#each section.links as link (link.slug)}
-              {@const href = docHref(link.slug)}
               <li>
-                <a {href} aria-current={current === href ? 'page' : undefined}>
+                <a
+                  href={docHref(link.slug)}
+                  aria-current={current === docHref(link.slug) ? 'page' : undefined}
+                >
                   {#if link.slug.startsWith('packages/')}
                     <code>{link.slug.slice('packages/'.length)}</code>
                   {:else}
