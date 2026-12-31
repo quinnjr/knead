@@ -493,8 +493,8 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@fontsource/instrument-serif':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       '@fortawesome/free-brands-svg-icons':
         specifier: 7.3.1
         version: 7.3.1
@@ -758,8 +758,8 @@ packages:
   '@fontsource-variable/geist@5.3.1':
     resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
 
-  '@fontsource/instrument-serif@5.3.1':
-    resolution: {integrity: sha512-Z1xRLMeqGfl774ebhwMG7LeOjheQVb/y8vonL7stYirkT/tKA506JJr2Pa0gwHBaiYMMf6CN+cw9bpPhBKdhHQ==}
+  '@fontsource/instrument-serif@6.0.0':
+    resolution: {integrity: sha512-pUP1DxGYTtO3t8fmo7wSJwQa5wXtvyG+As1nTWqtwGuIdvfowd2TKgqTMiL7Vo3lKHsPr8bHi2vGLiCGhDBhXw==}
 
   '@fortawesome/fontawesome-common-types@7.3.1':
     resolution: {integrity: sha512-k0C0sdHmZtAo6dRDtd1Z/qcpyHbL0CKsjV8seMY/21xGhY5Wsv0XRmiI/xEEH4y2c9b1+jvgNs/3EqhV27yUEA==}
@@ -2504,7 +2504,7 @@ snapshots:
 
   '@fontsource-variable/geist@5.3.1': {}
 
-  '@fontsource/instrument-serif@5.3.1': {}
+  '@fontsource/instrument-serif@6.0.0': {}
 
   '@fortawesome/fontawesome-common-types@7.3.1': {}
 
