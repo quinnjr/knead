@@ -38,7 +38,7 @@
     "@sveltejs/ts-content-mapper": "^0.2.2",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@valibot/to-json-schema": "^1.8.1",
-    "graphql": "^16.15.0",
+    "graphql": "^16.16.0",
     "marked": "^18.4.5",
     "shiki": "^4.8.3",
     "svelte": "^5.63.1",
