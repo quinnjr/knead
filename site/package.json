@@ -13,7 +13,7 @@
   "devDependencies": {
     "@casl/ability": "7.1.4",
     "@fontsource-variable/geist": "5.3.1",
-    "@fontsource-variable/geist-mono": "5.3.1",
+    "@fontsource-variable/geist-mono": "6.0.2",
     "@fontsource/instrument-serif": "6.0.0",
     "@fortawesome/free-brands-svg-icons": "7.3.1",
     "@fortawesome/free-regular-svg-icons": "7.3.1",
