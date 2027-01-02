@@ -60,7 +60,7 @@
   "peerDependencies": {
     "@knead-js/core": "workspace:^",
     "@knead-js/http": "workspace:^",
-    "graphql": "^16.15.0"
+    "graphql": "^16.16.0"
   },
   "devDependencies": {
     "@knead-js/core": "workspace:^",
@@ -68,7 +68,7 @@
     "@knead-js/rate-limit": "workspace:^",
     "@knead-js/security-headers": "workspace:^",
     "@knead-js/testing": "workspace:^",
-    "graphql": "^16.15.0"
+    "graphql": "^16.16.0"
   },
   "publishConfig": {
     "access": "public",

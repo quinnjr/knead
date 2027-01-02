@@ -210,8 +210,8 @@ importers:
         specifier: workspace:^
         version: link:../../packages/security-headers
       graphql:
-        specifier: ^16.15.0
-        version: 16.15.0
+        specifier: ^16.16.0
+        version: 16.16.0
       valibot:
         specifier: ^1.6.0
         version: 1.6.0(typescript@7.1.2)
@@ -250,8 +250,8 @@ importers:
         specifier: workspace:^
         version: link:../../packages/security-headers
       graphql:
-        specifier: ^16.15.0
-        version: 16.15.0
+        specifier: ^16.16.0
+        version: 16.16.0
       valibot:
         specifier: ^1.6.0
         version: 1.6.0(typescript@7.1.2)
@@ -279,8 +279,8 @@ importers:
         specifier: workspace:^
         version: link:../testing
       graphql:
-        specifier: ^16.15.0
-        version: 16.15.0
+        specifier: ^16.16.0
+        version: 16.16.0
 
   packages/config:
     dependencies:
@@ -328,19 +328,19 @@ importers:
     dependencies:
       '@leaven-graphql/core':
         specifier: 0.5.0
-        version: 0.5.0(graphql@16.15.0)
+        version: 0.5.0(graphql@16.16.0)
       '@leaven-graphql/errors':
         specifier: 0.4.0
-        version: 0.4.0(graphql@16.15.0)
+        version: 0.4.0(graphql@16.16.0)
       '@leaven-graphql/playground':
         specifier: 0.2.2
         version: 0.2.2
       '@leaven-graphql/sse':
         specifier: 0.5.0
-        version: 0.5.0(graphql@16.15.0)
+        version: 0.5.0(graphql@16.16.0)
       '@leaven-graphql/ws':
         specifier: 0.4.0
-        version: 0.4.0(graphql@16.15.0)
+        version: 0.4.0(graphql@16.16.0)
       '@standard-schema/spec':
         specifier: ^1.1.0
         version: 1.1.0
@@ -364,8 +364,8 @@ importers:
         specifier: workspace:^
         version: link:../testing
       graphql:
-        specifier: ^16.15.0
-        version: 16.15.0
+        specifier: ^16.16.0
+        version: 16.16.0
 
   packages/http:
     dependencies:
@@ -565,8 +565,8 @@ importers:
         specifier: ^1.8.1
         version: 1.8.1(valibot@1.6.0(typescript@7.1.2))
       graphql:
-        specifier: ^16.15.0
-        version: 16.15.0
+        specifier: ^16.16.0
+        version: 16.16.0
       marked:
         specifier: ^18.4.5
         version: 18.4.5
@@ -1694,8 +1694,8 @@ packages:
   graphmatch@1.1.1:
     resolution: {integrity: sha512-5ykVn/EXM1hF0XCaWh05VbYvEiOL2lY1kBxZtaYsyvjp7cmWOU1XsAdfQBwClraEofXDT197lFbXOEVMHpvQOg==}
 
-  graphql@16.15.0:
-    resolution: {integrity: sha512-32kz9FecohDiC/tgcViwnRXM7HFBVTPiW7pHO+DikKOI5KjhU/jNULOReXsrFqt2WAYbE9xFXsTffJw6iTO8qw==}
+  graphql@16.16.0:
+    resolution: {integrity: sha512-WGNODt5x05hx391Zoqmeb5qW+4mXdkzXHWFlX5lA5i3x+ZHs79PSrBn4547uCfwOSRC0NtcBekmgQw2XS/2QQw==}
     engines: {node: ^12.22.0 || ^14.16.0 || ^16.0.0 || >=17.0.0}
 
   hast-util-to-html@9.0.7:
@@ -2533,29 +2533,29 @@ snapshots:
 
   '@leaven-graphql/context@0.2.2': {}
 
-  '@leaven-graphql/core@0.5.0(graphql@16.15.0)':
+  '@leaven-graphql/core@0.5.0(graphql@16.16.0)':
     dependencies:
-      '@leaven-graphql/errors': 0.4.0(graphql@16.15.0)
-      graphql: 16.15.0
+      '@leaven-graphql/errors': 0.4.0(graphql@16.16.0)
+      graphql: 16.16.0
 
-  '@leaven-graphql/errors@0.4.0(graphql@16.15.0)':
+  '@leaven-graphql/errors@0.4.0(graphql@16.16.0)':
     dependencies:
-      graphql: 16.15.0
+      graphql: 16.16.0
 
   '@leaven-graphql/playground@0.2.2': {}
 
-  '@leaven-graphql/sse@0.5.0(graphql@16.15.0)':
+  '@leaven-graphql/sse@0.5.0(graphql@16.16.0)':
     dependencies:
-      '@leaven-graphql/core': 0.5.0(graphql@16.15.0)
-      '@leaven-graphql/errors': 0.4.0(graphql@16.15.0)
-      graphql: 16.15.0
+      '@leaven-graphql/core': 0.5.0(graphql@16.16.0)
+      '@leaven-graphql/errors': 0.4.0(graphql@16.16.0)
+      graphql: 16.16.0
 
-  '@leaven-graphql/ws@0.4.0(graphql@16.15.0)':
+  '@leaven-graphql/ws@0.4.0(graphql@16.16.0)':
     dependencies:
       '@leaven-graphql/context': 0.2.2
-      '@leaven-graphql/core': 0.5.0(graphql@16.15.0)
-      '@leaven-graphql/errors': 0.4.0(graphql@16.15.0)
-      graphql: 16.15.0
+      '@leaven-graphql/core': 0.5.0(graphql@16.16.0)
+      '@leaven-graphql/errors': 0.4.0(graphql@16.16.0)
+      graphql: 16.16.0
 
   '@manypkg/find-root@3.1.0':
     dependencies:
@@ -3357,7 +3357,7 @@ snapshots:
 
   graphmatch@1.1.1: {}
 
-  graphql@16.15.0: {}
+  graphql@16.16.0: {}
 
   hast-util-to-html@9.0.7:
     dependencies:
